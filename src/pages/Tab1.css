@@ -1,0 +1,17 @@
+.page{
+    text-align: center;
+}
+.noteListItem{
+    color: black;
+    background-color: #999999;
+    padding: 10px;
+}
+.noteListItem:nth-of-type(odd){
+    background-color: #888888;
+}
+.noteListItem:hover{
+    background-color: darkslategray;
+}
+ion-fab{
+    margin-bottom: 60px;
+}

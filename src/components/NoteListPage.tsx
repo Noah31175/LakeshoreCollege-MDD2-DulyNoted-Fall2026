@@ -1,21 +1,42 @@
 import React from 'react';
-import NoteListItem from './NoteListItem';
+import NoteListItem from './NoteListItem'; 
+import { useNoteContext } from '../context/NoteContext';
+import { useNavigate } from 'react-router-dom';
+import { IonFab, IonFabButton, IonIcon, IonContent } from '@ionic/react';
+import { add } from 'ionicons/icons';
 
 export default function NoteListPage() {
-    function handleListItemClick(id: string) {
-        alert(id + " clicked!");
-    }
+    const { notes, setSelectedNote } = useNoteContext();
+    const navigate = useNavigate();
+
+    const handleAddNote = () => {
+        setSelectedNote("", "", true);
+        navigate("/tab2");
+    };
 
     return (
-        <div className="page">
-             <div  className="noteList">
-                <NoteListItem
-                    id="123"
-                    text="Taking notes is very important!"
-                    dateTimeText="1/25/2020 5:00 pm"
-                    onClick={handleListItemClick}
-                />
+        <IonContent fullscreen>
+            <div className="noteList">
+                {notes.length === 0 ? (
+                    <p>No notes yet. Click the + button to create one!</p>
+                ) : (
+                    notes.map((note) => (
+                        <NoteListItem
+                            key={note.id}
+                            id={note.id}
+                            text={note.text}
+                            createdAt={note.createdAt}
+                            onClick={() => setSelectedNote(note.id, note.text) }
+                        />
+                    ))
+                )}
             </div>
-        </div>
+
+            <IonFab horizontal="end" vertical="bottom" slot="fixed">
+                <IonFabButton onClick={handleAddNote}>
+                    <IonIcon icon={add} />
+                </IonFabButton>
+            </IonFab>
+        </IonContent>
     );
 }
