@@ -10,11 +10,12 @@ import {
   setupIonicReact
 } from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
-import { list, pencil, triangle } from 'ionicons/icons';
+import { list, pencil, archive } from 'ionicons/icons';
 import Tab1 from './pages/Tab1';
 import Tab2 from './pages/Tab2';
 import Tab3 from './pages/Tab3';
 import { NoteProvider, useNoteContext } from './context/NoteContext';
+import { useTranslation } from 'react-i18next';
 
 /* Core CSS required for Ionic components to work properly */
 import '@ionic/react/css/core.css';
@@ -49,6 +50,7 @@ import './theme/variables.css';
 setupIonicReact();
 
 const AppTabs: React.FC = () => {
+  const { t } = useTranslation();
   const { clearNote } = useNoteContext();
 
   return (
@@ -64,15 +66,15 @@ const AppTabs: React.FC = () => {
       <IonTabBar slot="bottom">
         <IonTabButton tab="tab1" href="/tab1" onClick={clearNote}>
           <IonIcon aria-hidden="true" icon={list} />
-          <IonLabel>Tab 1</IonLabel>
+          <IonLabel>{t('notes')}</IonLabel>
         </IonTabButton>
         <IonTabButton tab="tab2" href="/tab2">
           <IonIcon aria-hidden="true" icon={pencil} />
-          <IonLabel>Tab 2</IonLabel>
+          <IonLabel>{t('edit')}</IonLabel>
         </IonTabButton>
         <IonTabButton tab="tab3" href="/tab3" onClick={clearNote}>
-          <IonIcon aria-hidden="true" icon={triangle} />
-          <IonLabel>Tab 3</IonLabel>
+          <IonIcon aria-hidden="true" icon={archive} />
+          <IonLabel>{t('archived')}</IonLabel>
         </IonTabButton>
       </IonTabBar>
     </IonTabs>

@@ -4,6 +4,7 @@ export interface Note {
     id: string;
     text: string;
     createdAt: Date;
+    archived: boolean;
 }
 
 interface NoteContextType {
@@ -16,6 +17,7 @@ interface NoteContextType {
     addNote: (text: string) => void;
     updateNote: (id: string, text: string) => void;
     deleteNote: (id: string) => void;
+    archiveNote: (id: string) => void;
 }
 
 export const NoteContext = createContext<NoteContextType>({
@@ -27,7 +29,8 @@ export const NoteContext = createContext<NoteContextType>({
     clearNote: () => {},
     addNote: () => {},
     updateNote: () => {},
-    deleteNote: () => {}
+    deleteNote: () => {},
+    archiveNote: () => {}
 });
 
 export const NoteProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -49,11 +52,17 @@ export const NoteProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
 
     const addNote = (text: string) => {
+        const trimmedText = text.replace(/^\s+|\s+$/g, "");
+        if (trimmedText === "") {
+            return;
+        }
+
         const newNote: Note = {
-            id: (notes.length + 1).toString(),
-            text,
-            createdAt: new Date()
-        };
+                id: (notes.length + 1).toString(),
+                text: trimmedText,
+                createdAt: new Date(),
+                archived: false
+            };
         setNotes([...notes, newNote]);
     };
 
@@ -68,6 +77,10 @@ export const NoteProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
     };
 
+    const archiveNote = (id: string) => {
+        setNotes((prev) => prev.map(note => note.id === id ? { ...note, archived: true } : note));
+    };
+
     return (
         <NoteContext.Provider value={{
             notes,
@@ -78,7 +91,8 @@ export const NoteProvider: React.FC<{ children: React.ReactNode }> = ({ children
             clearNote,
             addNote,
             updateNote,
-            deleteNote
+            deleteNote,
+            archiveNote
         }}>
             {children}
         </NoteContext.Provider>
