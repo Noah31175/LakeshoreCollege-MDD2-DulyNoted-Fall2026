@@ -1,0 +1,22 @@
+.archivedNote{
+    background: #1f1f1f;
+    margin: 10px;
+    padding: 16px;
+    border-radius: 4px;
+}
+.archivedNote h2{
+    margin-top: 0;
+    margin-bottom: 14px;
+    font-size: 20px;
+}
+.archivedNote p{
+    margin-bottom: 8px;
+}
+.archivedNote small{
+    display: block;
+    margin-bottom: 10px;
+    color: #aaa;
+}
+.archivedNote ion-button{
+    margin-left: 0;
+}
