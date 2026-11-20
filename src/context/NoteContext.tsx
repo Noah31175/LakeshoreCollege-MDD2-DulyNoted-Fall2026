@@ -1,4 +1,4 @@
-import React, { createContext, useState, useContext } from 'react';
+import React, { createContext, useState, useContext, useEffect } from 'react';
 
 export interface Note {
     id: string;
@@ -20,6 +20,29 @@ interface NoteContextType {
     archiveNote: (id: string) => void;
 }
 
+const API_URL = "http://localhost:3030/";
+
+async function graphqlRequest(query: string, variables = {}) {
+    const response = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            query,
+            variables
+        })
+    });
+
+    const result = await response.json();
+
+    if (result.err) {
+        throw new Error(result.err[0].message);
+    }
+
+    return result.data;
+}
+
 export const NoteContext = createContext<NoteContextType>({
     notes: [],
     selectedNoteId: null,
@@ -39,6 +62,31 @@ export const NoteProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const [selectedNoteText, setSelectedNoteText] = useState<string>("");
     const [isNewNote, setIsNewNote] = useState<boolean>(false);
 
+    useEffect(() => {
+        const fetchNotes = async () => {
+            try {
+                const data = await graphqlRequest(`
+                    query {
+                        notes(includeArchived: true) {
+                            id
+                            text
+                            createdAt
+                            archived
+                        }
+                    }
+                `);
+
+                const loadedNotes = data.notes.map((note: Note) => ({...note, createdAt: new Date(note.createdAt)}));
+
+                setNotes(loadedNotes);
+            } catch (err) {
+                console.error("Error fetching notes:", err);
+            }
+        };
+
+        fetchNotes();
+    }, []);
+
     const setSelectedNote = (id: string, text: string, isNew = false) => {
         setSelectedNoteId(id);
         setSelectedNoteText(text);
@@ -51,34 +99,117 @@ export const NoteProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setIsNewNote(false);
     };
 
-    const addNote = (text: string) => {
+    const addNote = async (text: string) => {
         const trimmedText = text.replace(/^\s+|\s+$/g, "");
         if (trimmedText === "") {
             return;
         }
 
-        const newNote: Note = {
-                id: (notes.length + 1).toString(),
-                text: trimmedText,
-                createdAt: new Date(),
-                archived: false
+        try{
+            const data = await graphqlRequest(`
+                mutation($note: CreateNoteInput!) {
+                    createNote(note: $note){
+                        id
+                        text
+                        createdAt
+                        archived
+                    }
+                }
+            `, {note: {text: trimmedText, archived: false}});
+
+            const newNote = {
+                ...data.createNote,
+                createdAt: new Date(data.createNote.createdAt)
             };
-        setNotes([...notes, newNote]);
-    };
 
-    const updateNote = (id: string, text: string) => {
-        setNotes((prev) => prev.map(note => note.id === id ? { ...note, text } : note));
-    };
-
-    const deleteNote = (id: string) => {
-        setNotes((prev) => prev.filter((note) => note.id !== id));
-        if (selectedNoteId === id) {
-            clearNote();
+            setNotes((prev) => [...prev, newNote]);
+        } catch (err){
+            console.error("Error adding note", err);
         }
     };
 
-    const archiveNote = (id: string) => {
-        setNotes((prev) => prev.map(note => note.id === id ? { ...note, archived: true } : note));
+    const updateNote = async (id: string, text: string) => {
+        try {
+            const data = await graphqlRequest(`
+                mutation($id: ID!, $note: UpdateNoteInput!) {
+                    updatedNote(id: $id, note: $note) {
+                        id
+                        text
+                        createdAt
+                        archived
+                    }
+                }
+            `, {
+                id,
+                note: {
+                    text
+                }
+            });
+
+            const updatedNote = {
+                ...data.updatedNote,
+                createdAt: new Date(data.updatedNote.createdAt)
+            };
+
+            setNotes((prev) =>
+                prev.map(note => note.id === id ? updatedNote : note)
+            );
+        } catch (err) {
+            console.error("Error updating note:", err);
+        }
+    };
+
+    const deleteNote = async (id: string) => {
+        try {
+            await graphqlRequest(`
+                mutation($id: ID!) {
+                    deletedNote(id: $id) {
+                        id
+                    }
+                }
+            `, {
+                id
+            });
+
+            setNotes((prev) => prev.filter((note) => note.id !== id));
+
+            if (selectedNoteId === id) {
+                clearNote();
+            }
+        } catch (err) {
+            console.error("Error deleting note:", err);
+        }
+    };
+
+    const archiveNote = async (id: string) => {
+        try {
+            const data = await graphqlRequest(`
+                mutation($id: ID!, $note: UpdateNoteInput!) {
+                    updatedNote(id: $id, note: $note) {
+                        id
+                        text
+                        createdAt
+                        archived
+                    }
+                }
+            `, {
+                id,
+                note: {
+                    archived: true
+                }
+            });
+
+            const updatedNote = {
+                ...data.updatedNote,
+                createdAt: new Date(data.updatedNote.createdAt)
+            };
+
+            setNotes((prev) =>
+                prev.map(note => note.id === id ? updatedNote : note)
+            );
+        } catch (error) {
+            console.error("Error archiving note:", error);
+        }
     };
 
     return (

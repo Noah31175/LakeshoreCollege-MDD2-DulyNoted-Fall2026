@@ -1,11 +1,30 @@
+import fs from "fs/promises";
 import cuid from "cuid";
+const NOTES_FILE = "notes.json";
 
-const savedNotes = [];
+async function readNotes() {
+    try{
+        const data = await fs.readFile(NOTES_FILE, "utf-8");
+        return JSON.parse(data);
+    } catch (err){
+        console.error("Error reading notes:", err);
+        return [];
+    }
+}
+
+async function writeNotes(notes) {
+    try{
+        await fs.writeFile(NOTES_FILE, JSON.stringify(notes, null, 2), "utf-8");
+    } catch (err){
+        console.error("Error writing notes", err);
+    }
+}
 
 export default {
     Mutation: {
-        createNote(_, args){
+        createNote: async (_, args) => {
             const { note } = args;
+            const notes = await readNotes();
             const newNote = { ...note };
 
             if (!newNote.id) {
@@ -17,18 +36,19 @@ export default {
                 newNote.createdAt = now.toISOString();
             }
 
-            if(!newNote.archived !== "boolean") {
+            if (typeof newNote.archived !== "boolean") {
                 newNote.archived = false;
             }
 
-            savedNotes.push(newNote);
-
+            notes.push(newNote);
+            await writeNotes(notes);
             return newNote;
         },
 
-        updatedNote(_, args){
+        updatedNote: async (_, args) => {
             const { id, note } = args;
-            const existingNote = savedNotes.find((n) => n.id === id);
+            const notes = await readNotes();
+            const existingNote = notes  .find((n) => n.id === id);
 
             if (!existingNote){
                 throw new Error("Note not found");
@@ -42,32 +62,39 @@ export default {
                 existingNote.text = note.text;
             }
 
+            await writeNotes(notes);
             return existingNote;
         },
 
-        deletedNote(_, args){
-            const index = savedNotes.findIndex((note) => note.id === args.id);
+        deletedNote: async (_, args) => {
+            const notes = await readNotes();
+            const index = notes.findIndex((note) => note.id === args.id);
 
             if (index === -1){
                 throw new Error("Note not found");
             }
 
-            const deletedNote = savedNotes.splice(index, 1)[0];
+            const deletedNote = notes.splice(index, 1)[0];
+            
+            await writeNotes(notes);
             return deletedNote;
         }
     },
 
     Query: {
-        note(_, args) {
-            return savedNotes.find((note) => note.id === args.id);
+        note: async (_, args) => {
+            const notes = await readNotes();
+            return notes.find((note) => note.id === args.id);
         },
 
-        notes(_, args) {
+        notes: async (_, args) => {
+            const notes = await readNotes();
+
             if (args.includeArchived === true) {
-                return savedNotes;
+                return notes;
             }
 
-            return savedNotes.filter((note) => !note.archived);
+            return notes.filter((note) => !note.archived);
         }
     }
 }
