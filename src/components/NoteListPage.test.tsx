@@ -1,11 +1,27 @@
-import { describe, it, expect, vi, } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { IonApp } from '@ionic/react';
 import type { PropsWithChildren } from 'react';
-import { NoteProvider, useNoteContext } from '../context/NoteContext';
+import { NoteProvider } from '../context/NoteContext';
 import NoteListPage from './NoteListPage';
-import React from 'react';
+
+type TestNote = {
+    id: string;
+    text: string;
+    createdAt: string;
+    archived: boolean;
+};
+
+let savedNotes: TestNote[] = [];
+
+beforeEach(() => {
+    savedNotes = [];
+
+    vi.stubGlobal('fetch', vi.fn(async () => ({
+        json: async () => ({ data: { notes: savedNotes } })
+    })));
+});
 
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({
@@ -26,31 +42,25 @@ const TestWrapper = ({ children }: PropsWithChildren) => (
     </IonApp>
 );
 
-const NoteProviderWithNotes = () => {
-    const { addNote } = useNoteContext();
-
-    React.useEffect(() => {
-        addNote('My saved note');
-    }, []);
-
-    return <NoteListPage />;
-};
-
 describe('NoteListPage', () => {
-    it('should display the empty-state message when there are no notes', () => {
+    it('should display the empty-state message when there are no notes', async () => {
         render(<NoteListPage />, { wrapper: TestWrapper });
 
         expect(
-            screen.getByText('No notes yet. Click the + button to create one!')
+            await screen.findByText('No notes yet. Click the + button to create one!')
         ).toBeInTheDocument();
     });
-    
-    it('should display existing notes', () => {
-        const { getByText } = render(
-            <NoteProviderWithNotes />,
-            { wrapper: TestWrapper }
-        );
 
-        expect(getByText('My saved note')).toBeInTheDocument();
+    it('should display existing notes', async () => {
+        savedNotes = [{
+            id: '1',
+            text: 'My saved note',
+            createdAt: new Date().toISOString(),
+            archived: false
+        }];
+
+        render(<NoteListPage />, { wrapper: TestWrapper });
+
+        expect(await screen.findByText('My saved note')).toBeInTheDocument();
     });
 });
