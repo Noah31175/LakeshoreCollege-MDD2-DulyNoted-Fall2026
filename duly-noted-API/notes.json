@@ -1,8 +1,23 @@
 [
   {
     "archived": false,
-    "text": "First note",
-    "id": "cmwocptj600007kkl7uyhhjxx",
-    "createdAt": "2026-11-20T02:19:53.154Z"
+    "text": "The second note",
+    "id": "cmx3mdcnr0000ngkl4epr04c9",
+    "createdAt": "2026-11-30T18:46:40.216Z",
+    "updatedAt": "2026-11-30T18:46:40.216Z"
+  },
+  {
+    "archived": false,
+    "text": "Second note",
+    "id": "cmx3mehcy00000wkl17fd4m8b",
+    "createdAt": "2026-11-30T18:47:32.962Z",
+    "updatedAt": "2026-11-30T18:47:32.962Z"
+  },
+  {
+    "archived": false,
+    "text": "Third note",
+    "id": "cmx3melxe0000yckl4hq1dzof",
+    "createdAt": "2026-11-30T18:47:38.882Z",
+    "updatedAt": "2026-11-30T18:47:38.882Z"
   }
 ]

@@ -10,6 +10,7 @@ type TestNote = {
     id: string;
     text: string;
     createdAt: string;
+    updatedAt: string;
     archived: boolean;
 };
 
@@ -28,7 +29,10 @@ vi.mock('react-i18next', () => ({
         t: (key: string) =>
             key === 'noNotesYet'
                 ? 'No notes yet. Click the + button to create one!'
-                : key
+                : key,
+        i18n: {
+            language: 'en'
+        }
     })
 }));
 
@@ -56,6 +60,7 @@ describe('NoteListPage', () => {
             id: '1',
             text: 'My saved note',
             createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
             archived: false
         }];
 

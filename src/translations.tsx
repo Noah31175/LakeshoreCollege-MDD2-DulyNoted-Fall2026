@@ -26,6 +26,9 @@ export default{
             no: "No",
             yes: "Yes",
             archive: "Archive",
+            createdAt: "Created at:",
+            lastUpdated: "Last updated:",
+            shareNote: "Share this note"
         }
     },
     es: {
@@ -55,6 +58,9 @@ export default{
             no: "No",
             yes: "Sí",
             archive: "Archivar",
+            createdAt: "Creado el:",
+            lastUpdated: "Última actualización:",
+            shareNote: "Comparte esta nota"
         }
     }
 }

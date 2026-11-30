@@ -3,17 +3,21 @@ import NoteListItem from './NoteListItem';
 import { useNoteContext } from '../context/NoteContext';
 import { useNavigate } from 'react-router-dom';
 import { IonFab, IonFabButton, IonIcon, IonContent } from '@ionic/react';
-import { add } from 'ionicons/icons';
+import { add, shareOutline } from 'ionicons/icons';
 import { useTranslation } from 'react-i18next';
 
 export default function NoteListPage() {
-    const { notes, setSelectedNote } = useNoteContext();
+    const { notes, setSelectedNote, shareAllNotes } = useNoteContext();
     const navigate = useNavigate();
     const { t } = useTranslation();
 
     const handleAddNote = () => {
         setSelectedNote("", "", true);
         navigate("/tab2");
+    };
+
+    const handleShareNotes = () => {
+        shareAllNotes();
     };
 
     return (
@@ -28,11 +32,22 @@ export default function NoteListPage() {
                             id={note.id}
                             text={note.text}
                             createdAt={note.createdAt}
+                            updatedAt={note.updatedAt}
                             onClick={() => setSelectedNote(note.id, note.text) }
                         />
                     ))
                 )}
             </div>
+
+            <IonFab horizontal="start" vertical="bottom" slot="fixed">
+                <IonFabButton
+                    onClick={handleShareNotes}
+                    disabled={notes.length === 0}
+                    aria-label="Share all notes"
+                >
+                    <IonIcon icon={shareOutline} />
+                </IonFabButton>
+            </IonFab>
 
             <IonFab horizontal="end" vertical="bottom" slot="fixed">
                 <IonFabButton onClick={handleAddNote}>

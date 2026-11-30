@@ -7,6 +7,7 @@ type TestNote = {
     id: string;
     text: string;
     createdAt: string;
+    updatedAt: string;
     archived: boolean;
 };
 
@@ -23,6 +24,7 @@ beforeEach(() => {
                 ...request.variables.note,
                 id: '1',
                 createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
                 archived: false
             };
 
@@ -69,6 +71,7 @@ describe('NoteContext', () => {
         expect(result.current.notes[0].text).toBe('My first note');
         expect(result.current.notes[0].id).toBe('1');
         expect(result.current.notes[0].archived).toBe(false);
+        expect(result.current.notes[0].updatedAt).toBeInstanceOf(Date);
     });
 
     it('should update an existing note', async () => {

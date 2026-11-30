@@ -3,25 +3,35 @@ import { useNavigate } from 'react-router-dom';
 import { useNoteContext } from '../context/NoteContext';
 import PropTypes from 'prop-types';
 import dayjs from 'dayjs';
+import 'dayjs/locale/es';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import ReactMarkdown from 'react-markdown';
+import { useTranslation } from 'react-i18next';
 
 dayjs.extend(relativeTime);
 
-function formatDate(date: Date): string {
+function formatDate(date: string | Date, language: string): string {
+    const locale = language.startsWith('es') ? 'es' : 'en';
+
+    const localizedDate = dayjs(date).locale(locale);
     const oneWeekAgo = dayjs().subtract(7, 'day');
 
-    if (dayjs(date).isAfter(oneWeekAgo)) {
-        return dayjs(date).fromNow();
+    if (localizedDate.isAfter(oneWeekAgo)) {
+        return localizedDate.fromNow();
     } else {
-        return dayjs(date).format('h:m: a on M/D/YYYY');
+        if (locale === 'es') {
+            return localizedDate.format('D [de] MMMM [de] YYYY [a las] HH:mm');
+        }
+        return localizedDate.format('MMMM D, YYYY [at] h:mm A');
     }
 }
 
-export default function NoteListItem(props: { id: string, text: string, createdAt: Date, onClick?: () => void }) {
-    const { id, text, createdAt } = props;
+export default function NoteListItem(props: { id: string, text: string, createdAt: string | Date, updatedAt: string | Date, onClick?: () => void }) {
+    const { id, text, createdAt, updatedAt } = props;
     const navigate = useNavigate();
     const { setSelectedNote } = useNoteContext();
+    const { t, i18n } = useTranslation();
+    const language = i18n?.language || 'en';
     
     const truncatedText = text.trim().length === 0
     ? 'No note text'
@@ -39,7 +49,8 @@ export default function NoteListItem(props: { id: string, text: string, createdA
     return (
         <div className="noteListItem" onClick={handleItemClick}>
             <ReactMarkdown children={truncatedText} />
-            <p>{formatDate(createdAt)}</p>
+            <p>{t('createdAt')} {formatDate(createdAt, language)}</p>
+            <p>{t('lastUpdated')} {formatDate(updatedAt, language)}</p>
         </div>
     );
 }
@@ -47,5 +58,6 @@ export default function NoteListItem(props: { id: string, text: string, createdA
 NoteListItem.propTypes = {
     id: PropTypes.string.isRequired,
     text: PropTypes.string.isRequired,
-    createdAt: PropTypes.instanceOf(Date).isRequired,
+    createdAt: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]).isRequired,
+    updatedAt: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]).isRequired,
 }
