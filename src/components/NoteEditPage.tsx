@@ -6,7 +6,7 @@ import { IonAlert, IonButton } from '@ionic/react';
 import { useTranslation } from 'react-i18next';
 
 export default function NoteEditPage() {
-    const { selectedNoteId, selectedNoteText, isNewNote, notes, addNote, updateNote, clearNote, deleteNote, archiveNote } = useNoteContext();
+    const { selectedNoteId, selectedNoteText, isNewNote, notes, addNote, updateNote, clearNote, deleteNote, archiveNote, shareNote } = useNoteContext();
     const [noteText, setNoteText] = useState("");
     const [showDeleteAlert, setShowDeleteAlert] = useState(false);
     const navigate = useNavigate();
@@ -62,15 +62,31 @@ export default function NoteEditPage() {
         }
     };
 
+
+    const handleShare = () => {
+        const note = notes.find(note => note.id === selectedNoteId);
+
+        if (note) {
+            shareNote(note);
+        }
+    };
+
     return (
         <div className="noteEditPage">
             <h2>
                 {isNewNote ? t('addingNote') : selectedNoteId ? `${t('editingNote')} ${selectedNoteId}` : ""}
             </h2>
-            <textarea value={noteText} onChange={(e) => setNoteText(e.target.value)} />
+            <textarea
+                value={noteText}
+                onChange={(e) => setNoteText(e.target.value)}
+                style={{
+                    width: "50%",
+                    padding: "12px"
+                }}
+            />
             <div className="buttonGroup">
                 <IonButton onClick={handleSave}>{t('save')}</IonButton>
-                <IonButton onClick={handleCancel}>{t('cancel')}</IonButton>
+                <IonButton onClick={handleCancel}>{t('cancel')}</IonButton><br></br>
                 {selectedNoteId && !isNewNote && (<IonButton onClick={handleArchive}>{t('archive')}</IonButton>)}
                 {selectedNoteId && !isNewNote && (<IonButton onClick={() => setShowDeleteAlert(true)}>{t('delete')}</IonButton>)}
                 <IonAlert
@@ -82,8 +98,10 @@ export default function NoteEditPage() {
                         { text: t('cancel'), role: "cancel" },
                         { text: t('delete'), handler: handleDelete }
                     ]}
-                />
-                
+                /><br></br>
+                {selectedNoteId && !isNewNote && (
+                    <IonButton onClick={handleShare}>{t('shareNote')}</IonButton>
+                )}
             </div>
         </div>
     );

@@ -33,10 +33,13 @@ type Note {
     "The time this note was created"
     createdAt: String!
 
+    "The most recent time this note was updated"
+    updatedAt: String!
+
     "Whether this note is archived"
     archived: Boolean!
 
-    "The notetext, which may contatin markdown"
+    "The note text, which may contain markdown"
     text: String!
 }
 

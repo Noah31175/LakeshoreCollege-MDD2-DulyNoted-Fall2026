@@ -30,7 +30,7 @@ export const ShortText = {
     args: {
         id: '1',
         text: 'This is a short note.',
-        createdAt: new Date('2024-01-01T10:00:00')
+        updatedAt: new Date('2024-01-01T10:00:00')
     }
 };
 
@@ -41,7 +41,7 @@ export const LongText = {
         ...preview.args,
         id: '2',
         text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam ac feugiat erat. Cras non eros iaculis, interdum risus vel, tincidunt diam. Mauris dignissim lacinia lacus non elementum. Vestibulum enim ligula, luctus in ornare sed, ullamcorper id sit.',
-        createdAt: new Date('2024-02-01T12:00:00')
+        updatedAt: new Date('2024-02-01T12:00:00')
     }
 };
 
@@ -52,7 +52,7 @@ export const EmptyText = {
         ...preview.args,
         id: '3',
         text: '',
-        createdAt: new Date('2024-03-01T14:00:00')
+        updatedAt: new Date('2024-03-01T14:00:00')
     }
 };
 
@@ -63,6 +63,6 @@ export const SpacesOnly = {
         ...preview.args,
         id: '4',
         text: ' ',
-        createdAt: new Date('2024-04-01T16:00:00')
+        updatedAt: new Date('2024-04-01T16:00:00')
     }
 };

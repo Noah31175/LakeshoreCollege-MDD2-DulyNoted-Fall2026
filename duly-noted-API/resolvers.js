@@ -5,7 +5,12 @@ const NOTES_FILE = "notes.json";
 async function readNotes() {
     try{
         const data = await fs.readFile(NOTES_FILE, "utf-8");
-        return JSON.parse(data);
+        const notes = JSON.parse(data);
+
+        return notes.map((note) => ({
+            ...note,
+            updatedAt: note.updatedAt || note.createdAt
+        }));
     } catch (err){
         console.error("Error reading notes:", err);
         return [];
@@ -13,11 +18,11 @@ async function readNotes() {
 }
 
 async function writeNotes(notes) {
-    try{
-        await fs.writeFile(NOTES_FILE, JSON.stringify(notes, null, 2), "utf-8");
-    } catch (err){
-        console.error("Error writing notes", err);
-    }
+    await fs.writeFile(
+        NOTES_FILE,
+        JSON.stringify(notes, null, 2),
+        "utf-8"
+    );
 }
 
 export default {
@@ -34,6 +39,7 @@ export default {
             if (!newNote.createdAt) {
                 const now = new Date();
                 newNote.createdAt = now.toISOString();
+                newNote.updatedAt = newNote.createdAt;
             }
 
             if (typeof newNote.archived !== "boolean") {
@@ -60,6 +66,7 @@ export default {
 
             if (typeof note.text === "string"){
                 existingNote.text = note.text;
+                existingNote.updatedAt = new Date().toISOString();
             }
 
             await writeNotes(notes);

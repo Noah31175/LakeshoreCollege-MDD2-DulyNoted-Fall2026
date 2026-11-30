@@ -1,9 +1,10 @@
+
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { MemoryRouter } from "react-router-dom";
 import { IonApp } from "@ionic/react";
 
 import NoteEditPage from "../components/NoteEditPage";
-import { NoteContext, NoteProvider } from "../context/NoteContext";
+import { NoteContext } from "../context/NoteContext";
 
 const meta: Meta<typeof NoteEditPage> = {
     title: "Components/NoteEditPage",
@@ -27,9 +28,22 @@ type Story = StoryObj<typeof NoteEditPage>;
 export const EmptyState: Story = {
     render: () => (
         <MemoryRouter initialEntries={["/tab2"]}>
-            <NoteProvider>
+            <NoteContext.Provider
+                value={{
+                    notes: [],
+                    selectedNoteId: null,
+                    selectedNoteText: "",
+                    isNewNote: false,
+                    addNote: () => {},
+                    updateNote: () => {},
+                    clearNote: () => {},
+                    deleteNote: () => {},
+                    archiveNote: () => {},
+                    setSelectedNote: () => {},
+                }}
+            >
                 <NoteEditPage />
-            </NoteProvider>
+            </NoteContext.Provider>
         </MemoryRouter>
     ),
 };
@@ -48,12 +62,15 @@ export const WithNote: Story = {
                             id: "1",
                             text: "Storybook test note 1.",
                             createdAt: new Date(),
+                            updatedAt: new Date(),
+                            archived: false,
                         },
                     ],
                     addNote: () => {},
                     updateNote: () => {},
                     clearNote: () => {},
                     deleteNote: () => {},
+                    archiveNote: () => {},
                     setSelectedNote: () => {},
                 }}
             >
