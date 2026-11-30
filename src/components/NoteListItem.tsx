@@ -31,6 +31,7 @@ export default function NoteListItem(props: { id: string, text: string, createdA
     const navigate = useNavigate();
     const { setSelectedNote } = useNoteContext();
     const { t, i18n } = useTranslation();
+    const language = i18n?.language || 'en';
     
     const truncatedText = text.trim().length === 0
     ? 'No note text'
@@ -48,8 +49,8 @@ export default function NoteListItem(props: { id: string, text: string, createdA
     return (
         <div className="noteListItem" onClick={handleItemClick}>
             <ReactMarkdown children={truncatedText} />
-            <p>{t('createdAt')} {formatDate(createdAt, i18n.language)}</p>
-            <p>{t('lastUpdated')} {formatDate(updatedAt, i18n.language)}</p>
+            <p>{t('createdAt')} {formatDate(createdAt, language)}</p>
+            <p>{t('lastUpdated')} {formatDate(updatedAt, language)}</p>
         </div>
     );
 }

@@ -39,6 +39,8 @@ export const EmptyState: Story = {
                     clearNote: () => {},
                     deleteNote: () => {},
                     archiveNote: () => {},
+                    shareNote: () => {},
+                    shareAllNotes: () => {},
                     setSelectedNote: () => {},
                 }}
             >
@@ -71,6 +73,8 @@ export const WithNote: Story = {
                     clearNote: () => {},
                     deleteNote: () => {},
                     archiveNote: () => {},
+                    shareNote: () => {},
+                    shareAllNotes: () => {},
                     setSelectedNote: () => {},
                 }}
             >

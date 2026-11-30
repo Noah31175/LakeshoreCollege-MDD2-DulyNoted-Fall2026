@@ -29,7 +29,10 @@ vi.mock('react-i18next', () => ({
         t: (key: string) =>
             key === 'noNotesYet'
                 ? 'No notes yet. Click the + button to create one!'
-                : key
+                : key,
+        i18n: {
+            language: 'en'
+        }
     })
 }));
 
